@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="푸쉬업">
+<meta name="theme-color" content="#0c0e12">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>푸쉬업 프로젝트</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --bg:      #0c0e12;
+  --surface: #13161c;
+  --surface2:#1a1e27;
+  --border:  #252a36;
+  --accent:  #c8ff00;
+  --up:      #00e5a0;
+  --down:    #ff6b35;
+  --rest:    #5b8cff;
+  --pause:   #ffcc00;
+  --text:    #e8ecf2;
+  --muted:   #4a5168;
+  --r:       12px;
+}
+
+/* ── 세로 고정 ── */
+@media screen and (orientation:landscape){
+  #rotateMsg{display:flex!important;}
+  body>*:not(#rotateMsg){visibility:hidden;}
+}
+#rotateMsg{
+  display:none;position:fixed;inset:0;background:#0c0e12;
+  color:#c8ff00;font-size:18px;align-items:center;
+  justify-content:center;text-align:center;z-index:99999;
+  font-family:'Noto Sans KR',sans-serif;line-height:1.6;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;overscroll-behavior:none;}
+
+body{
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+}
+
+button,div,span,svg{-webkit-user-select:none;user-select:none;}
+input{-webkit-user-select:text;user-select:text;touch-action:auto;}
+
+.screen{display:none;width:100%;max-width:420px;flex-direction:column;gap:18px;}
+.screen.active{display:flex;}
+
+.logo{text-align:center;padding:8px 0 4px;}
+.logo-main{font-family:'Black Han Sans',sans-serif;font-size:52px;color:var(--accent);letter-spacing:2px;line-height:1;text-shadow:0 0 50px rgba(200,255,0,.25);}
+.logo-sub{font-size:10px;letter-spacing:6px;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+
+.input-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);}
+.field-inner{display:flex;align-items:baseline;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;transition:border-color .2s;}
+.field-inner:focus-within{border-color:var(--accent);}
+.field input{background:none;border:none;outline:none;color:var(--accent);font-family:'Share Tech Mono',monospace;font-size:30px;width:100%;min-width:0;}
+.field input::-webkit-inner-spin-button,.field input::-webkit-outer-spin-button{-webkit-appearance:none;}
+.field .unit{font-size:11px;color:var(--muted);white-space:nowrap;}
+
+.btn-start{background:var(--accent);color:#0c0e12;border:none;border-radius:var(--r);padding:20px;font-family:'Black Han Sans',sans-serif;font-size:26px;letter-spacing:4px;cursor:pointer;touch-action:manipulation;min-height:64px;width:100%;transition:opacity .15s;}
+.btn-start:active{opacity:.8;}
+
+.btn-pause{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:var(--r);padding:16px;min-height:54px;font-family:'Noto Sans KR',sans-serif;font-size:14px;letter-spacing:2px;cursor:pointer;touch-action:manipulation;width:100%;}
+.btn-pause:active{border-color:var(--pause);color:var(--pause);}
+
+.btn-continue{flex:1;background:var(--accent);color:#0c0e12;border:none;border-radius:10px;padding:16px;min-height:54px;font-family:'Black Han Sans',sans-serif;font-size:18px;letter-spacing:3px;cursor:pointer;touch-action:manipulation;}
+.btn-continue:active{opacity:.8;}
+
+.btn-stop{flex:1;background:transparent;color:var(--down);border:1px solid var(--down);border-radius:10px;padding:16px;min-height:54px;font-family:'Black Han Sans',sans-serif;font-size:18px;letter-spacing:3px;cursor:pointer;touch-action:manipulation;}
+.btn-stop:active{background:var(--down);color:#fff;}
+
+.btn-skip{background:transparent;border:1px solid var(--muted);color:var(--muted);padding:14px 40px;min-height:54px;border-radius:8px;font-family:'Noto Sans KR',sans-serif;font-size:14px;letter-spacing:2px;cursor:pointer;touch-action:manipulation;}
+.btn-skip:active{border-color:var(--rest);color:var(--rest);}
+
+.btn-again{background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:var(--r);padding:16px;font-family:'Black Han Sans',sans-serif;font-size:22px;letter-spacing:4px;cursor:pointer;touch-action:manipulation;min-height:54px;width:100%;}
+.btn-again:active{background:var(--accent);color:#0c0e12;}
+
+.workout-header{display:flex;align-items:center;justify-content:space-between;padding:0 2px;}
+.workout-label{font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;}
+.workout-label span{color:var(--text);}
+
+.set-pips{display:flex;gap:6px;justify-content:center;}
+.pip{height:6px;border-radius:3px;background:var(--border);transition:all .4s;flex:1;max-width:48px;}
+.pip.active{background:var(--accent);box-shadow:0 0 10px rgba(200,255,0,.5);}
+.pip.done{background:var(--up);}
+
+.ring-wrap{position:relative;width:240px;height:240px;align-self:center;}
+.ring-svg{position:absolute;inset:0;transform:rotate(-90deg);}
+.ring-track{fill:none;stroke:var(--border);stroke-width:8;}
+.ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .05s linear,stroke .3s;}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.phase-word{font-family:'Black Han Sans',sans-serif;font-size:20px;letter-spacing:8px;transition:color .3s;}
+.phase-time{font-family:'Share Tech Mono',monospace;font-size:76px;line-height:1;transition:color .3s;}
+.phase-hint{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:2px;}
+
+.rep-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;}
+.rep-row-label{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;}
+.rep-dots{display:flex;flex-wrap:wrap;gap:6px;}
+.rdot{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:transparent;transition:all .25s;position:relative;overflow:hidden;}
+.rdot.active{border-color:var(--down);}
+.rdot.active::after{content:'';position:absolute;inset:0;background:var(--down);opacity:.3;animation:pulse .8s ease-in-out infinite alternate;}
+@keyframes pulse{from{opacity:.2;}to{opacity:.5;}}
+.rdot.done{background:var(--up);border-color:var(--up);}
+
+.overlay,.rest-overlay,.ready-overlay{display:none;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+.overlay{background:rgba(12,14,18,.92);backdrop-filter:blur(6px);}
+.rest-overlay,.ready-overlay{background:rgba(12,14,18,.96);}
+.overlay.active,.rest-overlay.active,.ready-overlay.active{display:flex;}
+
+.overlay-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px 40px;width:90%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:20px;}
+.overlay-title{font-family:'Black Han Sans',sans-serif;font-size:24px;letter-spacing:4px;color:var(--pause);}
+.overlay-btns{display:flex;gap:12px;width:100%;}
+
+.rest-header{font-family:'Black Han Sans',sans-serif;font-size:14px;letter-spacing:8px;color:var(--rest);text-transform:uppercase;}
+.rest-ring-wrap{position:relative;width:210px;height:210px;}
+.rest-ring-wrap svg{position:absolute;inset:0;transform:rotate(-90deg);}
+.rest-ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.rest-num{font-family:'Share Tech Mono',monospace;font-size:72px;color:var(--rest);line-height:1;text-shadow:0 0 40px rgba(91,140,255,.4);transition:transform .1s;}
+.rest-num.pop{transform:scale(1.18);}
+.rest-sub{font-size:10px;letter-spacing:4px;color:var(--muted);margin-top:4px;}
+
+.ready-label{font-family:'Black Han Sans',sans-serif;font-size:15px;letter-spacing:8px;color:var(--muted);text-transform:uppercase;}
+.ready-num{font-family:'Share Tech Mono',monospace;font-size:110px;line-height:1;color:var(--accent);text-shadow:0 0 60px rgba(200,255,0,.5);animation:readyPulse 1s ease-in-out infinite alternate;}
+@keyframes readyPulse{from{transform:scale(1);opacity:1;}to{transform:scale(1.06);opacity:.8;}}
+.ready-set-info{font-size:12px;letter-spacing:4px;color:var(--muted);}
+
+.complete-icon{text-align:center;font-family:'Black Han Sans',sans-serif;font-size:60px;color:var(--accent);letter-spacing:2px;animation:shimmer 2s ease-in-out infinite alternate;}
+@keyframes shimmer{from{text-shadow:0 0 20px rgba(200,255,0,.2);}to{text-shadow:0 0 60px rgba(200,255,0,.7);}}
+.complete-msg{text-align:center;font-size:14px;color:var(--muted);letter-spacing:3px;}
+.stats-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 28px;display:flex;flex-direction:column;gap:14px;}
+.stat{display:flex;justify-content:space-between;align-items:center;gap:24px;}
+.stat-k{font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;}
+.stat-v{font-family:'Share Tech Mono',monospace;font-size:26px;color:var(--accent);}
+
+.flash-layer{position:fixed;inset:0;pointer-events:none;z-index:998;opacity:0;}
+.flash-layer.up-flash{background:rgba(0,229,160,.07);}
+.flash-layer.down-flash{background:rgba(255,107,53,.07);}
+.flash-layer.go{animation:flashAnim .3s ease-out forwards;}
+@keyframes flashAnim{0%{opacity:1;}100%{opacity:0;}}
+
+.add-hint{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;font-size:12px;color:var(--muted);line-height:1.7;text-align:center;}
+.add-hint strong{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<div id="rotateMsg">📱<br>세로 모드로<br>회전해주세요</div>
+<div class="flash-layer" id="flashLayer"></div>
+
+<!-- READY -->
+<div class="ready-overlay" id="readyOverlay">
+  <div class="ready-label">준비</div>
+  <div class="ready-num" id="readyNum">3</div>
+  <div class="ready-set-info" id="readySetInfo"></div>
+</div>
+
+<!-- PAUSE -->
+<div class="overlay" id="pauseOverlay">
+  <div class="overlay-box">
+    <div class="overlay-title">일시 중지</div>
+    <div style="font-size:13px;color:var(--muted);letter-spacing:1px;text-align:center;">운동을 계속하거나 중단할 수 있습니다</div>
+    <div class="overlay-btns">
+      <button class="btn-continue" id="btnContinue">계속</button>
+      <button class="btn-stop" id="btnStop">중단</button>
+    </div>
+  </div>
+</div>
+
+<!-- REST -->
+<div class="rest-overlay" id="restOverlay">
+  <div class="rest-header">쉬는 시간</div>
+  <div class="rest-ring-wrap">
+    <svg viewBox="0 0 210 210">
+      <circle fill="none" stroke="#252a36" stroke-width="8" cx="105" cy="105" r="94"/>
+      <circle id="restRing" cx="105" cy="105" r="94" fill="none" stroke="#5b8cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="590.6" stroke-dashoffset="0"/>
+    </svg>
+    <div class="rest-ring-inner">
+      <div class="rest-num" id="restNum">30</div>
+      <div class="rest-sub">초 남음</div>
+    </div>
+  </div>
+  <button class="btn-skip" id="btnSkip">건너뛰기</button>
+</div>
+
+<!-- SETUP -->
+<div class="screen active" id="setupScreen">
+  <div class="logo">
+    <div class="logo-main">PUSH UP</div>
+    <div class="logo-sub">PROJECT</div>
+  </div>
+  <div class="input-card">
+    <div class="field">
+      <label>업 시간</label>
+      <div class="field-inner"><input type="number" id="inUp" value="2" min="1" max="20" inputmode="numeric"><span class="unit">초</span></div>
+    </div>
+    <div class="field">
+      <label>다운 시간</label>
+      <div class="field-inner"><input type="number" id="inDown" value="2" min="1" max="20" inputmode="numeric"><span class="unit">초</span></div>
+    </div>
+    <div class="field">
+      <label>횟수</label>
+      <div class="field-inner"><input type="number" id="inReps" value="10" min="1" max="50" inputmode="numeric"><span class="unit">회</span></div>
+    </div>
+    <div class="field">
+      <label>세트 수</label>
+      <div class="field-inner"><input type="number" id="inSets" value="3" min="1" max="10" inputmode="numeric"><span class="unit">세트</span></div>
+    </div>
+    <div class="field">
+      <label>쉬는 시간</label>
+      <div class="field-inner"><input type="number" id="inRest" value="30" min="5" max="300" inputmode="numeric"><span class="unit">초</span></div>
+    </div>
+    <div class="field">
+      <label>준비 시간</label>
+      <div class="field-inner"><input type="number" id="inReady" value="3" min="1" max="10" inputmode="numeric"><span class="unit">초</span></div>
+    </div>
+  </div>
+  <button class="btn-start" id="btnStart">START</button>
+  <div class="add-hint">
+    💡 Chrome 메뉴 <strong>⋮</strong> → <strong>홈 화면에 추가</strong> 하면 앱처럼 설치할 수 있어요
+  </div>
+</div>
+
+<!-- WORKOUT -->
+<div class="screen" id="workoutScreen">
+  <div class="workout-header">
+    <div class="workout-label">세트 <span id="wSet">1</span> / <span id="wTotalSets">3</span></div>
+    <div class="workout-label"><span id="wRep">1</span> / <span id="wTotalReps">10</span> 회</div>
+  </div>
+  <div class="set-pips" id="setPips"></div>
+  <div class="ring-wrap">
+    <svg class="ring-svg" viewBox="0 0 240 240">
+      <circle class="ring-track" cx="120" cy="120" r="108"/>
+      <circle class="ring-fill" id="workRing" cx="120" cy="120" r="108" stroke-dasharray="678.6" stroke-dashoffset="0"/>
+    </svg>
+    <div class="ring-inner">
+      <div class="phase-word" id="phaseWord">다운</div>
+      <div class="phase-time" id="phaseTime">2</div>
+      <div class="phase-hint">초 남음</div>
+    </div>
+  </div>
+  <div class="rep-row">
+    <div class="rep-row-label">진행 현황</div>
+    <div class="rep-dots" id="repDots"></div>
+  </div>
+  <button class="btn-pause" id="btnPause">일시 중지</button>
+</div>
+
+<!-- COMPLETE -->
+<div class="screen" id="completeScreen">
+  <div class="complete-icon">COMPLETE!</div>
+  <div class="complete-msg" id="completeMsg"></div>
+  <div class="stats-card" id="statsCard"></div>
+  <button class="btn-again" id="btnAgain">다시 시작</button>
+</div>
+
+<script>
+'use strict';
+
+/* ── STATE ── */
+var C={}, S={}, paused=false, wakeLock=null;
+var phaseRAF=null, restRAF=null, readyRAF=null;
+var CIRC_WORK=678.6, CIRC_REST=590.6;
+
+/* ── BUTTON EVENTS (touchend + click 둘 다 등록) ── */
+function bindBtn(id, fn){
+  var el=document.getElementById(id);
+  var fired=false;
+  el.addEventListener('touchend', function(e){
+    e.preventDefault();
+    if(fired) return; fired=true;
+    setTimeout(function(){fired=false;},300);
+    fn();
+  }, {passive:false});
+  el.addEventListener('click', function(){
+    if(fired) return; fired=true;
+    setTimeout(function(){fired=false;},300);
+    fn();
+  });
+}
+bindBtn('btnStart',    startWorkout);
+bindBtn('btnContinue', resumeWorkout);
+bindBtn('btnStop',     stopWorkout);
+bindBtn('btnPause',    pauseWorkout);
+bindBtn('btnSkip',     skipRest);
+bindBtn('btnAgain',    goSetup);
+
+/* ── WAKE LOCK ── */
+function acquireWakeLock(){
+  if(!navigator.wakeLock) return;
+  navigator.wakeLock.request('screen').then(function(wl){ wakeLock=wl; }).catch(function(){});
+}
+function releaseWakeLock(){
+  if(wakeLock){ wakeLock.release().catch(function(){}); wakeLock=null; }
+}
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState==='visible' && S.set) acquireWakeLock();
+});
+
+/* ── ORIENTATION ── */
+function lockPortrait(){
+  if(screen.orientation && screen.orientation.lock){
+    screen.orientation.lock('portrait-primary').catch(function(){});
+  }
+}
+lockPortrait();
+
+/* ── AUDIO UNLOCK ── */
+var audioCtx=null;
+function unlockAudio(){
+  if(audioCtx) return;
+  try{
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    var buf=audioCtx.createBuffer(1,1,22050);
+    var src=audioCtx.createBufferSource();
+    src.buffer=buf; src.connect(audioCtx.destination); src.start(0);
+  }catch(e){}
+}
+
+/* ── TTS ── */
+var voices=[];
+function loadVoices(){ voices=window.speechSynthesis.getVoices(); }
+if(window.speechSynthesis.onvoiceschanged!==undefined){
+  window.speechSynthesis.onvoiceschanged=loadVoices;
+}
+loadVoices();
+
+function speak(text, rate){
+  rate=rate||1.1;
+  try{
+    window.speechSynthesis.cancel();
+    setTimeout(function(){
+      if(!voices.length) voices=window.speechSynthesis.getVoices();
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang='ko-KR'; u.rate=rate; u.pitch=1; u.volume=1;
+      var ko=voices.filter(function(v){ return v.lang&&v.lang.indexOf('ko')===0; })[0];
+      if(ko) u.voice=ko;
+      var ka=setInterval(function(){
+        if(!window.speechSynthesis.speaking){clearInterval(ka);return;}
+        window.speechSynthesis.pause();
+        window.speechSynthesis.resume();
+      },4000);
+      u.onend=function(){clearInterval(ka);};
+      u.onerror=function(){clearInterval(ka);};
+      window.speechSynthesis.speak(u);
+    },60);
+  }catch(e){}
+}
+
+/* ── rAF TIMER ── */
+function makeTimer(ms, onTick, onDone){
+  var start=null, h={id:null, cancelled:false, pausedAt:null};
+  function step(ts){
+    if(h.cancelled) return;
+    if(paused){ h.pausedAt=ts; h.id=requestAnimationFrame(step); return; }
+    if(h.pausedAt!==null){ start+=(ts-h.pausedAt); h.pausedAt=null; }
+    if(!start) start=ts;
+    var rem=Math.max(0, ms-(ts-start));
+    onTick(rem/1000);
+    if(rem<=0){ onDone(); return; }
+    h.id=requestAnimationFrame(step);
+  }
+  h.id=requestAnimationFrame(step);
+  return h;
+}
+function cancelTimer(h){ if(h&&h.id){h.cancelled=true; cancelAnimationFrame(h.id);} }
+
+/* ── SCREENS ── */
+function show(id){
+  ['setupScreen','workoutScreen','completeScreen'].forEach(function(s){
+    document.getElementById(s).classList.toggle('active', s===id);
+  });
+}
+
+/* ── START ── */
+function startWorkout(){
+  unlockAudio();
+  acquireWakeLock();
+  function iv(id,def){ return Math.max(1, parseInt(document.getElementById(id).value)||def); }
+  C={
+    upTime:   iv('inUp',2),
+    downTime: iv('inDown',2),
+    reps:     iv('inReps',10),
+    sets:     iv('inSets',3),
+    restTime: Math.max(5, parseInt(document.getElementById('inRest').value)||30),
+    readyTime:iv('inReady',3),
+  };
+  S={set:1, rep:1, phase:'down'};
+  document.getElementById('wTotalSets').textContent=C.sets;
+  document.getElementById('wTotalReps').textContent=C.reps;
+  document.getElementById('wSet').textContent=1;
+  document.getElementById('wRep').textContent=1;
+  buildPips(); buildDots();
+  show('workoutScreen');
+  startReady(function(){ activateDot(1); speak('다운'); beginPhase(); });
+}
+
+/* ── UI ── */
+function buildPips(){
+  var el=document.getElementById('setPips'); el.innerHTML='';
+  for(var i=1;i<=C.sets;i++){
+    var p=document.createElement('div');
+    p.className='pip'+(i===1?' active':''); p.id='pip'+i; el.appendChild(p);
+  }
+}
+function buildDots(){
+  var el=document.getElementById('repDots'); el.innerHTML='';
+  for(var i=1;i<=C.reps;i++){
+    var d=document.createElement('div');
+    d.className='rdot'; d.id='rdot'+i; el.appendChild(d);
+  }
+}
+function activateDot(n){
+  var d=document.getElementById('rdot'+n);
+  if(d&&!d.classList.contains('done')) d.className='rdot active';
+}
+
+/* ── READY ── */
+function startReady(onDone){
+  var ov=document.getElementById('readyOverlay');
+  var numEl=document.getElementById('readyNum');
+  document.getElementById('readySetInfo').textContent=S.set+'세트 / '+C.sets+'세트';
+  numEl.textContent=String(C.readyTime);
+  ov.classList.add('active');
+  speak('준비');
+  cancelTimer(readyRAF);
+  var last=C.readyTime;
+  readyRAF=makeTimer(C.readyTime*1000,
+    function(sec){ var s=Math.ceil(sec); if(s!==last&&s>=1){last=s;numEl.textContent=String(s);} },
+    function(){ ov.classList.remove('active'); onDone(); }
+  );
+}
+
+/* ── PHASE ── */
+function beginPhase(){
+  var dur=S.phase==='down'?C.downTime:C.upTime;
+  if(S.phase==='down') activateDot(S.rep);
+  updateWorkUI(dur,dur);
+  cancelTimer(phaseRAF);
+  phaseRAF=makeTimer(dur*1000,
+    function(sec){ updateWorkUI(sec,dur); },
+    onPhaseEnd
+  );
+}
+function updateWorkUI(t,dur){
+  var isDown=S.phase==='down';
+  var col=isDown?'var(--down)':'var(--up)';
+  document.getElementById('phaseWord').textContent=isDown?'다운':'업';
+  document.getElementById('phaseWord').style.color=col;
+  document.getElementById('phaseTime').textContent=Math.ceil(t);
+  document.getElementById('phaseTime').style.color=col;
+  var pct=dur>0?t/dur:0;
+  document.getElementById('workRing').style.strokeDashoffset=CIRC_WORK*(1-pct);
+  document.getElementById('workRing').style.stroke=col;
+  document.getElementById('wRep').textContent=Math.min(S.rep,C.reps);
+}
+function onPhaseEnd(){
+  flash(S.phase);
+  if(S.phase==='down'){
+    S.phase='up'; speak('업'); beginPhase();
+  } else {
+    var d=document.getElementById('rdot'+S.rep);
+    if(d) d.className='rdot done';
+    S.rep++;
+    if(S.rep>C.reps){ onSetEnd(); }
+    else{ S.phase='down'; speak('다운'); beginPhase(); }
+  }
+}
+
+/* ── SET END ── */
+function onSetEnd(){
+  var done=S.set;
+  speak(C.reps+'회 '+done+'세트 종료');
+  var pip=document.getElementById('pip'+done);
+  if(pip) pip.className='pip done';
+  if(done>=C.sets){ setTimeout(showComplete,1400); }
+  else{ setTimeout(function(){ startRest(done); },700); }
+}
+
+/* ── REST ── */
+function startRest(doneSet){
+  S.restingAfterSet=doneSet;
+  document.getElementById('restOverlay').classList.add('active');
+  updateRestUI(C.restTime);
+  var lastSpoke=-1;
+  cancelTimer(restRAF);
+  restRAF=makeTimer(C.restTime*1000,
+    function(sec){
+      updateRestUI(sec);
+      var s=Math.ceil(sec);
+      if(sec<=10&&s!==lastSpoke&&s>=1){
+        lastSpoke=s;
+        var el=document.getElementById('restNum');
+        el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+        setTimeout(function(){el.classList.remove('pop');},200);
+        speak(String(s),1.4);
+      }
+    },
+    function(){ endRest(doneSet); }
+  );
+}
+function updateRestUI(t){
+  document.getElementById('restNum').textContent=Math.ceil(t);
+  document.getElementById('restRing').style.strokeDashoffset=CIRC_REST*(1-t/C.restTime);
+}
+function skipRest(){ cancelTimer(restRAF); endRest(S.restingAfterSet); }
+function endRest(doneSet){
+  document.getElementById('restOverlay').classList.remove('active');
+  S.set=doneSet+1; S.rep=1; S.phase='down';
+  document.getElementById('wSet').textContent=S.set;
+  document.getElementById('wRep').textContent=1;
+  var pip=document.getElementById('pip'+S.set);
+  if(pip) pip.className='pip active';
+  buildDots();
+  startReady(function(){ activateDot(1); speak('다운'); beginPhase(); });
+}
+
+/* ── PAUSE / RESUME / STOP ── */
+function pauseWorkout(){
+  paused=true;
+  window.speechSynthesis.cancel();
+  document.getElementById('pauseOverlay').classList.add('active');
+}
+function resumeWorkout(){
+  document.getElementById('pauseOverlay').classList.remove('active');
+  paused=false;
+}
+function stopWorkout(){
+  cancelTimer(phaseRAF); cancelTimer(restRAF); cancelTimer(readyRAF);
+  window.speechSynthesis.cancel(); releaseWakeLock();
+  paused=false;
+  document.getElementById('pauseOverlay').classList.remove('active');
+  document.getElementById('restOverlay').classList.remove('active');
+  document.getElementById('readyOverlay').classList.remove('active');
+  goSetup();
+}
+
+/* ── COMPLETE ── */
+function showComplete(){
+  releaseWakeLock(); show('completeScreen');
+  var total=C.reps*C.sets;
+  var ws=(C.upTime+C.downTime)*total;
+  var rs=(C.sets-1)*C.restTime;
+  document.getElementById('completeMsg').textContent='모든 '+C.sets+'세트 완료!';
+  document.getElementById('statsCard').innerHTML=
+    '<div class="stat"><span class="stat-k">총 횟수</span><span class="stat-v">'+total+' 회</span></div>'+
+    '<div class="stat"><span class="stat-k">세트 수</span><span class="stat-v">'+C.sets+' 세트</span></div>'+
+    '<div class="stat"><span class="stat-k">총 시간</span><span class="stat-v">약 '+(ws+rs)+' 초</span></div>';
+  speak('총 '+total+'회 '+C.sets+'세트 완료! 수고하셨습니다!');
+}
+
+/* ── FLASH / RESET ── */
+function flash(phase){
+  var el=document.getElementById('flashLayer');
+  el.className='flash-layer'; void el.offsetWidth;
+  el.className='flash-layer '+phase+'-flash go';
+}
+function goSetup(){
+  cancelTimer(phaseRAF); cancelTimer(restRAF); cancelTimer(readyRAF);
+  window.speechSynthesis.cancel(); releaseWakeLock();
+  paused=false; C={}; S={};
+  document.getElementById('pauseOverlay').classList.remove('active');
+  document.getElementById('restOverlay').classList.remove('active');
+  document.getElementById('readyOverlay').classList.remove('active');
+  show('setupScreen');
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>

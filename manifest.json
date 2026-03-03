@@ -1,0 +1,26 @@
+{
+  "name": "푸쉬업 프로젝트",
+  "short_name": "푸쉬업",
+  "description": "푸쉬업 타이머 - 세트, 횟수, 음성 안내",
+  "start_url": "/pushup/",
+  "scope": "/pushup/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0e12",
+  "theme_color": "#0c0e12",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
